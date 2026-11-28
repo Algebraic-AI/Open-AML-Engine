@@ -198,7 +198,7 @@ Set every flag in the table above and every entry of `config.compiledFunc` to `F
 
 ## How to cite
 
-Work done with this engine should be cited with [Algebraic Machine Learning: Learning as computing an algebraic decomposition of a task](https://arxiv.org/abs/2502.19944).
+Work done with this engine should be cited with [Algebraic Machine Learning: learning as computing subsets of the subdirect decomposition from Abstract Algebra](https://neurips.cc/virtual/2026/loc/paris/poster/150997), presented at NeurIPS.
 
 ## License
 
