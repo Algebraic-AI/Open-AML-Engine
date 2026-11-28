@@ -1,0 +1,19 @@
+# Tested with Python 3.14, numpy 2.5, cffi 2.1, setuptools 83, matplotlib 3.11, networkx 3.7
+
+# Build and import aml_engine
+cffi
+setuptools
+numpy
+
+# HamiltonianCycles.py
+matplotlib
+networkx
+
+# Only for loaders/load_medmnist.py (its dataset metadata; --no-deps is enough), and
+# scipy only to downscale its 3D datasets
+# medmnist
+# scipy
+
+# Only for aml_engine/amlLinearFilter.py (not used by the scripts)
+# scikit-learn
+# torch

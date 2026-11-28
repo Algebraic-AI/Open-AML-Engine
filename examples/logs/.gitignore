@@ -1,0 +1,3 @@
+# Ignore everything in this folder except this file, which keeps the folder in git
+*
+!.gitignore
