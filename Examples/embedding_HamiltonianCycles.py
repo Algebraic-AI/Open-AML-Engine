@@ -28,17 +28,23 @@ def embedding(ady):
     useZ = True
     useLoopId = True
     nodeImpliesId = True
+    # nodeImpliesId adds idi <= Vi for each node i. With T the right-hand side of
+    #   the negative duple of node i, idi !<= T then implies Vi !<= T (if Vi <= T,
+    #   then idi <= Vi <= T), so the negative duples for the Vi are not needed.
+    #   This reduces the negative duples to about 1/2: v + 1 instead of the
+    #   2v + 1 of the paper (v = number of nodes).
+    #   To run the embedding as in the paper, set nodeImpliesId = False.
 
     if nodeImpliesId and not useLoopId:
-        raise ValueError()
+        raise ValueError("nodeImpliesId=True requires useLoopId=True")
 
-    nVertexes = len(ady)
-    VToEdges = [None]*nVertexes
-    for v in range(0, nVertexes):
+    nVertices = len(ady)
+    VToEdges = [None]*nVertices
+    for v in range(0, nVertices):
         VToEdges[v] = []
 
     ex = 0
-    for v in range(0, nVertexes):
+    for v in range(0, nVertices):
         for vv in range(0, v):
             if ady[v][vv] ==  1:
                 VToEdges[v].append(ex)
@@ -49,9 +55,9 @@ def embedding(ady):
     DESC = Descriptor()
     with DESC as theEmbedding:
         if HEADER("graph embedding"):
-            CV("V", nVertexes)
+            CV("V", nVertices)
             if useLoopId:
-                CV("id", nVertexes)
+                CV("id", nVertices)
             CV("E", nEdges)
             CV("nE", nEdges)
             if useZ:
@@ -69,7 +75,7 @@ def embedding(ady):
 
         # Graph topology
         ex = 0
-        for v in range(0, nVertexes):
+        for v in range(0, nVertices):
             for vv in range(0, v):
                 if ady[v][vv] ==  1:
                     ADD(INC(
@@ -78,13 +84,18 @@ def embedding(ady):
                     ))
                     ex += 1
 
-        # Vertexes can only be obtained from edges (optional)
-        for v in range(0, nVertexes):
+        # Negative duples (required): node i, and its path id, can only come from the
+        #   edges incident to i, not from anything else: Vi !<= T and idi !<= T, with
+        #   T = the other nodes + every nE + the edges not incident to i.
+        #   Without nodeImpliesId, T also has the other ids and both duples are added
+        #   (paper, Appendix F). With nodeImpliesId only idi !<= T is added: it implies
+        #   Vi !<= T, and the other ids are not needed in T since idj <= Vj.
+        for v in range(0, nVertices):
             edges = VToEdges[v]
             term = R("V", F("V", v))
             term = M(term, "nE")
             if useLoopId and not nodeImpliesId:
-                term = R("id", F("id", v))
+                term = M(term, R("id", F("id", v)))
             for e in range(0, nEdges):
                 if not e in set(edges):
                     term = M(term, F("E", e))
@@ -98,7 +109,7 @@ def embedding(ady):
         # Transfer the same ID along the vertexes of a connected path
         if useLoopId:
             ex = 0
-            for v in range(0, nVertexes):
+            for v in range(0, nVertices):
                 if nodeImpliesId:
                     ADD(INC(F("id", v), F("V", v)))
                 for vv in range(0, v):
@@ -106,10 +117,11 @@ def embedding(ady):
                         ADD(INC(F("id", v), M(F("id", vv), F("E", ex))))
                         ADD(INC(F("id", vv), M(F("id", v), F("E", ex))))
                         ex += 1
-            for v in range(0, nVertexes):
-                for vv in range(0, v):
-                    ADD(INC(F("id", v), M(F("id", vv), "P")))
-                    ADD(INC(F("id", vv), M(F("id", v), "P")))
+            # P + idi = idj + P for every two nodes i, j. Written as a cycle,
+            #   id0 <= id1 + P, id1 <= id2 + P, ..., id(v-1) <= id0 + P: v duples
+            #   instead of v(v - 1). Any pair follows along the cycle, since P + P = P.
+            for v in range(0, nVertices):
+                ADD(INC(F("id", v), M(F("id", (v + 1) % nVertices), "P")))
 
         ADD(INC("V", "P"))
 
@@ -123,9 +135,10 @@ def embedding(ady):
         ADD(EXC("WRONGPATH", "P"))
 
 
-        # Two edges of the same vertex imply the other edges of the vertex are out
-        for v in range(0, nVertexes):
+        # Each node has exactly two edges in the cycle
+        for v in range(0, nVertices):
             edges = VToEdges[v]
+            # Degree 2: both edges are in the cycle (Ek = Zk)
             if len(edges) == 2:
                 ledges = list(edges)
                 if useZ:
@@ -138,6 +151,8 @@ def embedding(ady):
                     ADD(INC(F("E", ledges[1]), "P"))
             elif len(edges) == 1:
                 raise ValueError("This node with one edge cannot be part of a cycle")
+            # Two edges of the node are in the cycle iff its other edges are out:
+            #   (other nEk) + P = Ey + Ez + P   (skipped for degree 2, handled above)
             for e1 in edges:
                 for e2 in edges:
                     if e2 > e1:
@@ -181,18 +196,6 @@ def embedding(ady):
                 else:
                     ADD(INC(F("E", e), M("P", F("g", e))))
                     ADD(INC(F("nE", e), M("P", F("h", e))))
-
-        if False:
-            ## ---------------------
-            print("Constants")
-            print([el.const for el in F("constants pending transfer to algebra").r])
-            print("Inclusions")
-            for el in F("inclusions").r:
-                print(el.rl_L.s, el.rl_H.s)
-            print("Exclusions")
-            for el in F("exclusions").r:
-                print(el.rl_L.s, el.rl_H.s)
-            ## ---------------------
 
         # return DESC, CX, Qvars
         return {
