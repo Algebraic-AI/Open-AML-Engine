@@ -54,7 +54,11 @@ class ConstantManager_impl_fast:
     def __getattr__(self, attr):
         if attr == "lastDefConstantOrChain":
             return caml.Cmanager_getLastDefConstantOrChain(self._pointer)
-        raise AttributeError
+        elif attr == "embeddingConstants":
+            return self.getConstantSet()
+        elif attr == "definedWithName":
+            return {name: c for c, name in self.getReversedNameDictionary().items()}
+        raise AttributeError(f"{type(self).__name__} has no attribute {attr!r}")
 
     def __getstate__(self):
         # Read names
@@ -273,7 +277,7 @@ class ConstantManager_impl_wChains_fast:
         elif attr == "definedWithName":
             return {name: c for c, name in self.getReversedNameDictionary().items()}
 
-        raise AttributeError
+        raise AttributeError(f"{type(self).__name__} has no attribute {attr!r}")
 
     def __setattr__(self, attr, value):
         if attr in ConstantManager_impl_wChains_fast.__slots__:

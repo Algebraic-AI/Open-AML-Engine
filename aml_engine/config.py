@@ -51,4 +51,5 @@ class compiledFunc:
     simplifyFromConstants = True
     storeTracesOfConstants = True
     traceAll = True
+    updateTraces = True
     updateUnionModelWithSetOfPduples = True

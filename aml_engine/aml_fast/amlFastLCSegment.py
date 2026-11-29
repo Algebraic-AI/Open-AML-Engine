@@ -24,6 +24,7 @@ from .. import amlset
 from ..core import CSegment
 from ..core import UCSegment  # core sets UCSegment before importing this module
 from .amlFastBitarrays import bitarray
+from .amlFastCmanager import ConstantManager_impl_wChains_fast
 from .amlCompiledLibrary import ffi
 from .amlCompiledLibrary import lib as caml
 
@@ -56,6 +57,24 @@ class LCSegment_impl_wChains_fast:
             or isinstance(param, list)
             or isinstance(param, tuple)
         ):
+            if isinstance(self.cmanager, ConstantManager_impl_wChains_fast):
+                # Constants only: one C call does the chain lookups and fills the segment.
+                # A (chain, value) pair makes ffi.new raise TypeError: use the loop below.
+                items = param if isinstance(param, (list, tuple)) else list(param)
+                try:
+                    items = ffi.new("int64_t[]", items)
+                except TypeError:
+                    items = None
+                if items is not None:
+                    caml.Cmanagerchains_setLCSegmentFromConstants(
+                        self.cmanager._pointer,
+                        self._pointer,
+                        items,
+                        len(items),
+                        self._gsm,
+                    )
+                    return
+
             constants = []
             chains = []
             for p in param:

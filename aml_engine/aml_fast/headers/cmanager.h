@@ -80,6 +80,8 @@ size_t Cmanagerchains_constOfChains_len(void* cm);
 void Cmanagerchains_constOfChains_keys(void* cm, uint32_t* chain);
 _Bool Cmanagerchains_valuesOfConstInChains(void* cm, int64_t constant, uint32_t* chain, double* value);
 size_t Cmanagerchains_valuesOfConstInChains_len(void* cm);
+void Cmanagerchains_setLCSegmentFromConstants(
+    void* cm, void* lcs, const int64_t constants[], uint32_t constants_len, void* gsm);
 void Cmanagerchains_valuesOfConstInChains_items(void* cm, int64_t* constant, uint32_t* chain, double* value);
 void Cmanagerchains_valuesOfConstInChains_constants(void* cm, int64_t* constant);
 void Cmanagerchains_setValuesOfConstInChains_items(

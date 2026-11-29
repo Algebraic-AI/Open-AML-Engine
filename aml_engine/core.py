@@ -1970,6 +1970,7 @@ class termSpace:
                 wt.freeTrace.append(i + shift)
             wt.freeTrace = amlset(wt.freeTrace)
 
+    @runCompiled()
     def updateTraces(self, tr, newAtoms):
         """Update the traces of the terms after newAtoms are added to the master: a
         term under a new atom intersects its trace with the trace of that atom.

@@ -815,6 +815,85 @@ def traceAll(space, tracer, atomization, verbose=True):
     )
 
 
+def updateTraces(space, tracer, newAtoms):
+    if not space.elements or not newAtoms:
+        return
+
+    # The traces of the new atoms, calculated (or taken from the cache) in Python
+    atomization_trace = [tracer.getTraceOfAtom(at) for at in newAtoms]
+    if not USE_BITARRAYS:
+        atomization_trace = [bitarray(tr) for tr in atomization_trace]
+        sp_trace = [bitarray(wt.trace) for wt in space.elements]
+        sp_trace_ptr = [b._segment_handle for b in sp_trace]
+    elif USE_BITARRAYS:
+        sp_trace_ptr = [wt.trace._segment_handle for wt in space.elements]
+    atomization_trace_ptr = [b._segment_handle for b in atomization_trace]
+
+    if USE_FAST_UCSEGMENT:
+        atomization_ptr = caml.linkAtomization_ucs(
+            len(newAtoms),
+            [at.ucs._pointer for at in newAtoms],
+            atomization_trace_ptr,
+        )
+    elif not USE_FAST_UCSEGMENT:
+        (
+            atomization_at_ucs_constants,
+            atomization_at_ucs_constants_ptr,
+            atomization_at_ucs_chains_len,
+            atomization_at_ucs_chains_chain,
+            atomization_at_ucs_chains_value,
+            atomization_at_ucs_chains_constant,
+        ) = get_atomization_ucs(newAtoms)
+        atomization_ptr = caml.linkAtomization(
+            len(newAtoms),
+            atomization_at_ucs_constants_ptr,
+            atomization_at_ucs_chains_len,
+            atomization_at_ucs_chains_chain,
+            atomization_at_ucs_chains_value,
+            atomization_at_ucs_chains_constant,
+            atomization_trace_ptr,
+        )
+
+    if USE_FAST_LCSEGMENT:
+        caml.updateTraces_lcs(
+            len(space.elements),
+            [wt.term._pointer for wt in space.elements],
+            sp_trace_ptr,
+            atomization_ptr,
+            bitarray.gsm,
+        )
+    elif not USE_FAST_LCSEGMENT:
+        (
+            sp_cset_constants,
+            sp_cset_constants_ptr,
+            sp_cset_chains_len,
+            sp_cset_chains_chain,
+            sp_cset_chains_value,
+            sp_cset_chains_constant,
+        ) = get_space_elements(space)
+        caml.updateTraces(
+            len(space.elements),
+            sp_cset_constants_ptr,
+            sp_cset_chains_len,
+            sp_cset_chains_chain,
+            sp_cset_chains_value,
+            sp_cset_chains_constant,
+            sp_trace_ptr,
+            atomization_ptr,
+            bitarray.gsm,
+        )
+
+    if USE_FAST_UCSEGMENT:
+        caml.unlinkAtomization_ucs(atomization_ptr)
+    elif not USE_FAST_UCSEGMENT:
+        caml.unlinkAtomization(atomization_ptr)
+
+    # The traces were intersected in place. Sets are updated in place too, as in Python
+    if not USE_BITARRAYS:
+        for wt, tr in zip(space.elements, sp_trace):
+            wt.trace &= set(tr)
+
+
 def traceAllAtoms(tracer, atomization, verbose=True):
     if bool(tracer.discardedIndicators):
         raise ValueError("getFreeTraceOfTerm error discardedIndicators")
@@ -2284,6 +2363,7 @@ __func_dict = {
     "freeTraceAll": freeTraceAll,
     "freeTraceAll_B": freeTraceAll_B,
     "traceAll": traceAll,
+    "updateTraces": updateTraces,
     "storeTracesOfConstants": storeTracesOfConstants,
     "considerPositiveDuples": considerPositiveDuples,
     "simplifyFromConstants": simplifyFromConstants,

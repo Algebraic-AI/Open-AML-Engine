@@ -1014,6 +1014,75 @@ void traceAll(Space* space, Tracer* tracer, Atomization* atomization, generalSeg
     }
 }
 
+// Intersect the trace of each term with the trace of every new atom that is not disjoint
+// from the term. The traces of the atoms must be calculated, and each term has its own trace
+static void updateTracesOfTerms(
+    uint32_t sp_len, LCS* const sp_cset[], segmentHead** sp_trace[], const Atomization* newAtoms,
+    generalSegmentManager* gsm)
+{
+    for (uint32_t a = 0; a < newAtoms->len; ++a) {
+        IF_THEN_ABORT(newAtoms->atoms[a].trace == NULL, "the trace of every new atom must be given");
+    }
+
+    #pragma omp parallel for
+    for (uint32_t k = 0; k < sp_len; ++k) {
+        IF_THEN_ABORT(sp_trace[k] == NULL, "the trace of every term must be given");
+        for (uint32_t a = 0; a < newAtoms->len; ++a) {
+            if (!isDisjoint(newAtoms->atoms[a].ucs, sp_cset[k])) {
+                segmentWriter writer;
+                segmentWriter_set(&writer, sp_trace[k], gsm);
+                segmentWriter_intersectSegmentNoReturn(&writer, *newAtoms->atoms[a].trace);
+            }
+        }
+    }
+}
+
+// Update the traces of the terms after newAtoms are added to the master. Each term is
+// given by its constants and its chains, flattened in order over the terms
+void updateTraces(
+    uint32_t sp_len, segmentHead* sp_cset_constants[], uint32_t sp_cset_chains_len[], ChainId_t sp_cset_chains_id[],
+    ChainVal_t sp_cset_chains_value[], ChainCon_t sp_cset_chains_constant[], segmentHead** sp_trace[],
+    Atomization* newAtoms, generalSegmentManager* gsm)
+{
+    uint32_t chains_total = 0;
+    for (uint32_t k = 0; k < sp_len; ++k) {
+        chains_total += sp_cset_chains_len[k];
+    }
+
+    LCS* terms = malloc(sp_len * sizeof(LCS));
+    LCS** cset = malloc(sp_len * sizeof(LCS*));
+    Chain* chains = malloc(chains_total * sizeof(Chain));
+    IF_THEN_ABORT(sp_len > 0 && (terms == NULL || cset == NULL), "out of memory");
+    IF_THEN_ABORT(chains_total > 0 && chains == NULL, "out of memory");
+
+    uint32_t idx = 0;
+    for (uint32_t k = 0; k < sp_len; ++k) {
+        terms[k].constants = sp_cset_constants[k];
+        terms[k].chains = chains + idx;
+        terms[k].chains_len = sp_cset_chains_len[k];
+        for (uint32_t j = 0; j < sp_cset_chains_len[k]; ++j, ++idx) {
+            chains[idx].id = sp_cset_chains_id[idx];
+            chains[idx].value = sp_cset_chains_value[idx];
+            chains[idx].constant = sp_cset_chains_constant[idx];
+        }
+        cset[k] = &terms[k];
+    }
+
+    updateTracesOfTerms(sp_len, cset, sp_trace, newAtoms, gsm);
+
+    free(chains);
+    free(cset);
+    free(terms);
+}
+
+// The same, with the terms given directly as LCS (USE_FAST_LCSEGMENT)
+void updateTraces_lcs(
+    uint32_t sp_len, LCS* sp_cset_lcs[], segmentHead** sp_trace[], Atomization* newAtoms,
+    generalSegmentManager* gsm)
+{
+    updateTracesOfTerms(sp_len, sp_cset_lcs, sp_trace, newAtoms, gsm);
+}
+
 void storeTracesOfConstants(
     segmentHead*** traces, uint32_t total_num_indicators, uint32_t constants_len, ChainCon_t constants[],
     int is_chain[], ChainId_t chain_id[], ChainVal_t chain_value[], Atomization* atomization,

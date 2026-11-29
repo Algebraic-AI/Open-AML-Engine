@@ -55,6 +55,12 @@ void freeTraceAll_B(
     int shift, void* gsm);
 void traceAll(void* space, void* tracer, void* atomization, void* gsm);
 void traceAllAtoms(Tracer* tracer, Atomization* atomization, generalSegmentManager* gsm);
+void updateTraces(
+    uint32_t sp_len, segmentHead* sp_cset_constants[], uint32_t sp_cset_chains_len[], ChainId_t sp_cset_chains_id[],
+    ChainVal_t sp_cset_chains_value[], ChainCon_t sp_cset_chains_constant[], segmentHead** sp_trace[],
+    Atomization* newAtoms, void* gsm);
+void updateTraces_lcs(
+    uint32_t sp_len, LCS* sp_cset_lcs[], segmentHead** sp_trace[], Atomization* newAtoms, void* gsm);
 void storeTracesOfConstants(
     segmentHead*** traces, uint32_t total_num_indicators, uint32_t constants_len, ChainCon_t constants[],
     int is_chain[], ChainId_t chain_id[], ChainVal_t chain_value[], Atomization* atomization,

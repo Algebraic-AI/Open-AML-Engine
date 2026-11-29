@@ -33,6 +33,7 @@
 #include "cbar.h"
 #include "cmanager_structs.h"
 #include "hashMap.h"
+#include "lcsegment_structs.h"
 
 #define COLOR_RED "\033[1;31m"
 #define COLOR_RESET "\033[0m"
@@ -492,6 +493,84 @@ bool Cmanagerchains_valuesOfConstInChains(Cmanagerchains* cm, ChainCon_t constan
     *chain = node_const->chain;
     *value = node_const->value;
     return true;
+}
+
+typedef struct IndexedChain {
+    Chain chain;
+    uint32_t position;  // in the input, so chains of the same id keep their order
+} IndexedChain;
+
+static int compareIndexedChains(const void* a, const void* b)
+{
+    const IndexedChain* x = (const IndexedChain*)a;
+    const IndexedChain* y = (const IndexedChain*)b;
+    if (x->chain.id != y->chain.id) return (x->chain.id < y->chain.id) ? -1 : 1;
+    return (x->position < y->position) ? -1 : (x->position > y->position);
+}
+
+static int compareConstants(const void* a, const void* b)
+{
+    ChainCon_t x = *(const ChainCon_t*)a;
+    ChainCon_t y = *(const ChainCon_t*)b;
+    return (x > y) - (x < y);
+}
+
+// Fills an empty LCSegment from a list of constants in one call: the constants
+// segment holds all of them, and those in a chain are also added to the chains,
+// sorted by chain id (stable). Same result as the per-constant loop of
+// LCSegment_impl_wChains_fast.__init__.
+void Cmanagerchains_setLCSegmentFromConstants(
+    Cmanagerchains* cm, LCSegment* lcs, const ChainCon_t constants[], uint32_t constants_len,
+    generalSegmentManager* gsm)
+{
+    IF_THEN_ABORT(lcs->constants != NULL || lcs->chains_len != 0,
+        "Cmanagerchains_setLCSegmentFromConstants: the LCSegment is not empty");
+    if (constants_len == 0) return;
+
+    ChainCon_t* sorted = (ChainCon_t*)malloc(constants_len * sizeof(ChainCon_t));
+    IndexedChain* chains = (IndexedChain*)malloc(constants_len * sizeof(IndexedChain));
+    IF_THEN_ABORT(!sorted || !chains, "Cmanagerchains_setLCSegmentFromConstants: out of memory");
+
+    uint32_t chains_len = 0;
+    for (uint32_t k = 0; k < constants_len; ++k) {
+        ChainCon_t c = constants[k];
+        IF_THEN_ABORT(c < 0 || c > INT32_MAX,
+            "Cmanagerchains_setLCSegmentFromConstants: constant %" PRId64 " is out of range", c);
+        sorted[k] = c;
+        NodeI64Pair* node = hashMapI64_get(cm->valuesOfConstInChains, c);
+        if (node) {
+            chains[chains_len].chain.id = node->chain;
+            chains[chains_len].chain.value = node->value;
+            chains[chains_len].chain.constant = c;
+            chains[chains_len].position = k;
+            ++chains_len;
+        }
+    }
+
+    // Sorted input takes the writer's append path. The segment is built apart and
+    // cloned, as LCSegment_setConstants does: the clone has the exact size, without
+    // the writer's spare capacity, which made updateTraces several times slower.
+    qsort(sorted, constants_len, sizeof(ChainCon_t), compareConstants);
+    segmentHead* built = NULL;
+    segmentWriter writer;
+    segmentWriter_set(&writer, &built, gsm);
+    for (uint32_t k = 0; k < constants_len; ++k) {
+        segmentWriter_addItem(&writer, (int)sorted[k]);
+    }
+    free(sorted);
+    segment_clone_to(&lcs->constants, built, gsm);
+    generalSegmentManager_returnSegment(gsm, &built);
+
+    if (chains_len) {
+        qsort(chains, chains_len, sizeof(IndexedChain), compareIndexedChains);
+        lcs->chains = (Chain*)malloc(chains_len * sizeof(Chain));
+        IF_THEN_ABORT(!lcs->chains, "Cmanagerchains_setLCSegmentFromConstants: out of memory");
+        for (uint32_t k = 0; k < chains_len; ++k) {
+            lcs->chains[k] = chains[k].chain;
+        }
+        lcs->chains_len = chains_len;
+    }
+    free(chains);
 }
 
 size_t Cmanagerchains_valuesOfConstInChains_len(Cmanagerchains* cm) { return hashMap_count(cm->valuesOfConstInChains); }
