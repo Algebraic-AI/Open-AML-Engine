@@ -37,7 +37,6 @@
 #include "hashMap.h"
 
 #define IGNORE_ERROR_B true
-#define ENFORCE_SIXTH_AXIOM
 
 #define MIN(X, Y) (((X) < (Y)) ? (X) : (Y))
 #define MAX(X, Y) (((X) > (Y)) ? (X) : (Y))
@@ -66,6 +65,7 @@ struct CrossPositiveDuples_Params {
     bool use_tracehelper;
     float simplify_threshold;
     bool ignore_single_const_ucs;
+    bool enforce_sixth_axiom;
 };
 
 typedef struct Space {
@@ -1335,7 +1335,7 @@ static int segment_chooseItemIn_maxSizeKnown(segmentHead* out, int maxvalue, int
 void simplifyFromConstants_inner_loop(
     segmentHead** ret_selected, const uint32_t constants_len, segmentHead* las[], segmentHead* tD[],
     segmentHead* constToStoredDifCoTraces[], const uint32_t atomization_len, segmentHead* atomization_cotraces[],
-    const uint32_t total_indicators_len, unsigned int seed, generalSegmentManager* gsm)
+    const uint32_t total_indicators_len, bool enforce_sixth_axiom, unsigned int seed, generalSegmentManager* gsm)
 {
     (void)atomization_len;  // Unused, kept for API compatibility with Python callers
     srand(seed);
@@ -1348,17 +1348,15 @@ void simplifyFromConstants_inner_loop(
         segment_clone_to(&out, constToStoredDifCoTraces[c_idx], gsm);
 
 
-        #ifdef ENFORCE_SIXTH_AXIOM
-            // leave at least one atom per constant
-            if (!out) {
-                if (segment_isDisjoint(las[c_idx], *ret_selected)) {
-                    if (las[c_idx]) {
-                        int at_idx = segment_chooseItemIn(las[c_idx]);
-                        segment_addItem(ret_selected, at_idx, gsm);
-                    }
+        // Sixth axiom: leave at least one atom per constant
+        if (enforce_sixth_axiom && !out) {
+            if (segment_isDisjoint(las[c_idx], *ret_selected)) {
+                if (las[c_idx]) {
+                    int at_idx = segment_chooseItemIn(las[c_idx]);
+                    segment_addItem(ret_selected, at_idx, gsm);
                 }
             }
-        #endif
+        }
 
         while (out) {
             int eta_idx = segment_chooseItemIn(out);
@@ -1917,7 +1915,8 @@ void TraceHelper_update(TraceHelper* th, Atomization_s* atomization, bool comple
 // -----
 void reduction_by_traces(
     Atomization_s* atomization, TraceHelper* th, CS* constants, segmentHead* stored_dif_cotrace_of_constant[],
-    uint32_t total_indicators_len, hashMap* constToSurrogate, bool verbose, generalSegmentManager* gsm)
+    uint32_t total_indicators_len, hashMap* constToSurrogate, bool enforce_sixth_axiom, bool verbose,
+    generalSegmentManager* gsm)
 {
     // NOTE: stored_dif_cotrace_of_constant are calculated between closing traces and
     // enforcing positive duples
@@ -2016,20 +2015,18 @@ void reduction_by_traces(
             segmentHead* difcotrace = stored_dif_cotrace_of_constant[c_idx];
             segment_clone_to(&out, difcotrace, gsm);
 
-            #ifdef ENFORCE_SIXTH_AXIOM
-                // Optional, leave at least one atom per constant
-                if (!out) {
-                    if (las[c_idx]) {
-                        #pragma omp critical
-                        {
-                            if (segment_isDisjoint(las[c_idx], selectedPos)) {
-                                int at_idx = segment_chooseItemIn(las[c_idx]);
-                                segment_addItem(&selectedPos, at_idx, gsm);
-                            }
+            // Sixth axiom: leave at least one atom per constant
+            if (enforce_sixth_axiom && !out) {
+                if (las[c_idx]) {
+                    #pragma omp critical
+                    {
+                        if (segment_isDisjoint(las[c_idx], selectedPos)) {
+                            int at_idx = segment_chooseItemIn(las[c_idx]);
+                            segment_addItem(&selectedPos, at_idx, gsm);
                         }
                     }
                 }
-            #endif
+            }
 
             while (out) {
                 int eta_idx = segment_chooseItemIn(out);
@@ -2081,17 +2078,15 @@ void reduction_by_traces(
             segmentHead* difcotrace = stored_dif_cotrace_of_constant[c_idx];
             segment_clone_to(&out, difcotrace, gsm);
 
-            #ifdef ENFORCE_SIXTH_AXIOM
-                // Optional, leave at least one atom per constant
-                if (!out) {
-                    if (las[c_idx]) {
-                        if (segment_isDisjoint(las[c_idx], selectedPos)) {
-                            int at_idx = segment_chooseItemIn(las[c_idx]);
-                            segment_addItem(&selectedPos, at_idx, gsm);
-                        }
+            // Sixth axiom: leave at least one atom per constant
+            if (enforce_sixth_axiom && !out) {
+                if (las[c_idx]) {
+                    if (segment_isDisjoint(las[c_idx], selectedPos)) {
+                        int at_idx = segment_chooseItemIn(las[c_idx]);
+                        segment_addItem(&selectedPos, at_idx, gsm);
                     }
                 }
-            #endif
+            }
 
             while (out) {
                 int eta_idx = segment_chooseItemIn_maxSizeKnown(out, total_indicators_len, buffer);
@@ -2239,7 +2234,7 @@ Atom_s atom_union(Atom_s* atomA, Atom_s* atomB, uint32_t epoch, generalSegmentMa
 //  for idx in LrR_len: at = at_as_array[idx]
 Atomization_s* atomization_product(
     Atomization_s* atomization, segmentHead* discriminant, segmentHead* LrR, TraceHelper* th,
-    uint32_t total_indicators_len, uint32_t epoch, generalSegmentManager* gsm)
+    uint32_t total_indicators_len, uint32_t epoch, bool enforce_sixth_axiom, generalSegmentManager* gsm)
 {
     segmentHead** tD = aml_calloc(total_indicators_len, sizeof(segmentHead*));
 
@@ -2322,25 +2317,26 @@ Atomization_s* atomization_product(
             picked = true;
         }
 
-        #ifdef ENFORCE_SIXTH_AXIOM
-            if (!picked) {
-                int at_r_idx = segment_chooseItemIn(LrR);
-                Atom_s* at_r = &atomization->atoms[at_r_idx];
+        // Sixth axiom: the atoms of the discriminant are removed, so when none was crossed
+        // (its cotrace is empty), cross it with one atom of L(rR) to keep its constants with atoms
+        if (enforce_sixth_axiom && !picked) {
+            IF_THEN_ABORT(!LrR, "atomization_product: cannot enforce the sixth axiom, L(rR) is empty");
+            int at_r_idx = segment_chooseItemIn(LrR);
+            Atom_s* at_r = &atomization->atoms[at_r_idx];
 
-                // Atom union
-                if (ret->len >= ret_capacity) {
-                    ret_capacity *= 2;
-                    ret->atoms = realloc(ret->atoms, ret_capacity * sizeof(Atom_s));
-                    assert(ret->len < ret_capacity);
-                }
-                ret->atoms[ret->len] = atom_union(at_disc, at_r, epoch, gsm);
+            // Atom union
+            if (ret->len >= ret_capacity) {
+                ret_capacity *= 2;
+                ret->atoms = realloc(ret->atoms, ret_capacity * sizeof(Atom_s));
+                IF_THEN_ABORT(!(ret->len < ret_capacity), "Capacity exceeded");
+            }
+            ret->atoms[ret->len] = atom_union(at_disc, at_r, epoch, gsm);
+            if (th) {
                 ret->atoms[ret->len].ID = th->nextID;
                 ++th->nextID;
-                ++ret->len;
             }
-        #else
-            (void)picked;
-        #endif
+            ++ret->len;
+        }
     }
     IF_THEN_ABORT(out, "atomization_product out not null");
     if (th) {
@@ -2362,7 +2358,7 @@ Atomization_s* atomization_product(
 // NOTE we could return the cutoff position to know what atoms are new and which ones are old
 void sparseCross(
     Atomization_s* atomization, LCS* rL, LCS* rR, TraceHelper* th, uint32_t total_indicators_len, uint32_t epoch,
-    generalSegmentManager* gsm)
+    bool enforce_sixth_axiom, generalSegmentManager* gsm)
 {
     if (th) {
         if (!checkSorted(atomization, "at sparseCross")) {
@@ -2387,7 +2383,8 @@ void sparseCross(
     IF_THEN_ABORT(!discriminant, "sparseCross, no discriminant");
 
     // Discriminant x L(rR)
-    Atomization_s* ret = atomization_product(atomization, discriminant, LrR, th, total_indicators_len, epoch, gsm);
+    Atomization_s* ret = atomization_product(
+        atomization, discriminant, LrR, th, total_indicators_len, epoch, enforce_sixth_axiom, gsm);
 
     // M - (L(rL)-L(rR))
     Atomization_s_remove_atoms(atomization, discriminant, gsm);
@@ -2413,7 +2410,7 @@ void enforce(
 {
     (*epoch) += 1;
 
-    sparseCross(atomization, L, R, th, total_indicators_len, *epoch, gsm);
+    sparseCross(atomization, L, R, th, total_indicators_len, *epoch, params.enforce_sixth_axiom, gsm);
 
     if (params.remove_repetitions) remove_repeated_atoms(atomization, gsm);
 
@@ -2537,7 +2534,7 @@ uint32_t crossPositiveDuples(
                 uint32_t atoms_before = atomization->len;
                 reduction_by_traces(
                     atomization, th, constants, stored_dif_cotrace_of_constant, total_indicators_len, constToSurrogate,
-                    false, gsm);
+                    params.enforce_sixth_axiom, false, gsm);
                 if (params.ignore_single_const_ucs) {
                     last_number_of_atoms = countSizeNotOne(atomization);  // atomization->len;
                 } else {
@@ -2553,8 +2550,8 @@ uint32_t crossPositiveDuples(
 
     uint32_t atoms_before = atomization->len;
     reduction_by_traces(
-        atomization, th, constants, stored_dif_cotrace_of_constant, total_indicators_len, constToSurrogate, false,
-        gsm);
+        atomization, th, constants, stored_dif_cotrace_of_constant, total_indicators_len, constToSurrogate,
+        params.enforce_sixth_axiom, false, gsm);
 
     if (params.use_tracehelper) {
         TraceHelper_delete(th, gsm);

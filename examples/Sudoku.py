@@ -355,6 +355,8 @@ if __name__ == "__main__":
         # Fractioning of the union model may not be needed
         sparseLearner.params.negativeIndicatorThreshold = -1
         sparseLearner.params.staticConstants = True
+        # keep at least one atom for every constant
+        sparseLearner.params.enforceSixthAxiom = True
 
 
         initial = aml.atomizationCopy(model.atomization)

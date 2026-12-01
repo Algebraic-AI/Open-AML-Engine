@@ -1387,7 +1387,7 @@ def fullCross(discriminant, nonDiscriminant, lasRightTerm, atomization, constant
     return ret
 
 
-def sparseCross(tr, disc, noDisc, lasR, atomSet, model):
+def sparseCross(tr, disc, noDisc, lasR, atomSet, model, enforceSixthAxiom=False):
     """Sparse Crossing of a duple (paper, Appendix D.2): like fullCross, but each
     atom of the discriminant is crossed only with the subset of La(R) needed to
     keep its trace unchanged (see Tracer.sparseCrossingProduct). Takes the
@@ -1397,7 +1397,7 @@ def sparseCross(tr, disc, noDisc, lasR, atomSet, model):
         return atomSet
 
     ret = noDisc.copy()
-    ret.extend(tr.sparseCrossingProduct(disc, lasR, atomSet, model.epoch))
+    ret.extend(tr.sparseCrossingProduct(disc, lasR, atomSet, model.epoch, enforceSixthAxiom))
     return ret
 
 
@@ -2559,7 +2559,7 @@ class Tracer:
         self.discardedIndicators = amlset([])
         self.period += 1
 
-    def sparseCrossingProduct(self, setL, setR, atomSet, epoch):
+    def sparseCrossingProduct(self, setL, setR, atomSet, epoch, enforceSixthAxiom=False):
         """Product operation for Sparse Crossing (paper, Appendix D.2, Algorithm 7).
 
         Each atom phi of the discriminant setL is replaced by atoms phi ▽ psi, with
@@ -2568,6 +2568,10 @@ class Tracer:
         (the atoms of the dual not in its trace), each step picks one of its dual
         atoms eta and an atom psi whose trace also lacks eta (tD(eta)), and removes
         the cotrace of psi. Returns the new atoms.
+
+        With enforceSixthAxiom, an atom phi with an empty cotrace, which would be
+        removed without replacement, is crossed with one atom of setR, so its
+        constants keep at least one atom.
         """
         if self.traceHelper is None:
             tD = [None] * self.numIndicators()
@@ -2595,6 +2599,7 @@ class Tracer:
                 setLIDS.add(atL.ID)
 
             out = cotrL.copy()
+            picked = False
             while bool(out):
                 eta = random.choice(tuple(out))
                 if self.traceHelper is not None:
@@ -2612,6 +2617,7 @@ class Tracer:
                     if self.storeTraces:
                         nAt.trace = [cotrL & cotrR, self.period, True]
                     ret.append(nAt)
+                    picked = True
 
                 elif self.warnOnTraceViolation and not self.warningSent:
                     raise ValueError("sparseCrossingProduct trace error")
@@ -2619,6 +2625,16 @@ class Tracer:
                     out = out - amlset([eta])
                 else:
                     out = out - amlset([eta])
+
+            # Sixth axiom: keep the constants of atL with at least one atom
+            if enforceSixthAxiom and not picked:
+                if not setR:
+                    raise ValueError("sparseCrossingProduct: cannot enforce the sixth axiom, La(R) is empty")
+                atR = random.choice(setR)
+                nAt = atL.atomUnion(atR, epoch)
+                if self.storeTraces:
+                    nAt.trace = [cotrL & self.getCotraceOfAtom(atR, maxTrace), self.period, True]
+                ret.append(nAt)
 
         if self.traceHelper is not None:
             self.traceHelper.atomIDs -= setLIDS
@@ -2675,7 +2691,7 @@ class Tracer:
         return ret
 
     @runCompiled()
-    def simplifyFromConstants(self, constants, atoms, generation, verbose=True):
+    def simplifyFromConstants(self, constants, atoms, generation, verbose=True, enforceSixthAxiom=False):
         """Trace-invariant simplification (paper, Appendix D.7, Algorithm 8): return a
         subset of `atoms` that keeps the trace of every constant unchanged.
 
@@ -2684,6 +2700,8 @@ class Tracer:
         (preferring atoms already selected), until the trace of c is reproduced.
         Since traces of terms are intersections of traces of constants, all traces
         are preserved, and so are the negative duples.
+
+        With enforceSixthAxiom, every constant keeps at least one atom.
         """
         assert isinstance(constants, CSegment)
 
@@ -2738,6 +2756,11 @@ class Tracer:
             out = self.getStoredComplementedDifTraceOfConstant(c).copy()
 
             lasc = las[c]
+
+            # Sixth axiom: leave at least one atom per constant
+            if enforceSixthAxiom and not out:
+                if lasc and not (lasc & selectedPos):
+                    selectedPos.add(random.choice(tuple(lasc)))
 
             while bool(out):
                 xcount += 1
@@ -3176,6 +3199,7 @@ def enforce(
     calculateRedundancy=False,
     binary=False,
     verbose=False,
+    enforceSixthAxiom=False,
 ):
     """Make the duple behind (disc, noDisc, lasR) positive in the model, the output
     of separateDiscriminant. Uses Full Crossing without a tracer and Sparse
@@ -3195,7 +3219,7 @@ def enforce(
         )
     else:
         model.atomization = sparseCross(
-            tracer, disc, noDisc, lasR, model.atomization, model
+            tracer, disc, noDisc, lasR, model.atomization, model, enforceSixthAxiom
         )
 
     if removeRepetitions:

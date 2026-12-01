@@ -46,6 +46,7 @@ struct CrossPositiveDuples_Params {
     _Bool use_tracehelper;
     float simplify_threshold;
     _Bool ignore_single_const_ucs;
+    _Bool enforce_sixth_axiom;
 };
 
 /* Main Functions */
@@ -78,8 +79,8 @@ void extract_indicators(
     Tracer* tr);
 void simplifyFromConstants_inner_loop(
     void** ret_selected, const uint32_t constants_len, void* las[], void* tD[], void* constToStoredDifCoTraces[],
-    const uint32_t atomization_len, void* atomization_cotraces[], const uint32_t total_indicators_len, unsigned int seed,
-    void* gsm);
+    const uint32_t atomization_len, void* atomization_cotraces[], const uint32_t total_indicators_len,
+    _Bool enforce_sixth_axiom, unsigned int seed, void* gsm);
 void updateUnionModelWithSetOfPduples(
     void** atoms_to_keep, void** atoms_deleted, void** exclude_from_pinningterm, void* unionModel, void* duples,
     int64_t* unionUpdateEntrance, int64_t* lastUnionUpdate, void* gsm);

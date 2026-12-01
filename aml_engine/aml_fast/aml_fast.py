@@ -1483,7 +1483,7 @@ def considerPositiveDuples(tracer, pduples):
         caml.unlinkTracer(tracer_ptr)
 
 
-def simplifyFromConstants(tracer, constants, atoms, generation, verbose=True):
+def simplifyFromConstants(tracer, constants, atoms, generation, verbose=True, enforceSixthAxiom=False):
     if tracer.traceHelper is not None:
         tracer.traceHelper.update(atoms, tracer, False)
         maxTrace = tracer.traceHelper.maxTrace
@@ -1570,6 +1570,7 @@ def simplifyFromConstants(tracer, constants, atoms, generation, verbose=True):
         len(atoms),
         b_at_cotraces_ptr,
         tracer.numIndicators(),
+        enforceSixthAxiom,
         random.randint(0, 4_294_967_295),
         bitarray.gsm,
     )
@@ -2135,6 +2136,7 @@ def crossPositiveDuples(learner, positiveDuples):
             "use_tracehelper": USE_TRACEHELPER,
             "simplify_threshold": learner.params.simplify_threshold,
             "ignore_single_const_ucs": learner.params.ignore_single_const_ucs,
+            "enforce_sixth_axiom": learner.params.enforceSixthAxiom,
         },
         random.randint(0, 4_294_967_295),
         bitarray.gsm,

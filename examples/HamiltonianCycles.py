@@ -759,6 +759,8 @@ if __name__ == "__main__":
         # larger values than the default 0.1 may improve variability
         sparseLearner.params.negativeIndicatorThreshold = 0.5
         sparseLearner.params.staticConstants = True
+        # keep at least one atom for every constant
+        sparseLearner.params.enforceSixthAxiom = True
 
 
     initial = aml.atomizationCopy(model.atomization)

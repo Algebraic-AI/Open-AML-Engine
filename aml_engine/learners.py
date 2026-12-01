@@ -381,6 +381,8 @@ class params_sparse:
         factor during crossing (paper, Appendix E.4).
     ignore_single_const_ucs: measure that growth only with atoms that have
         more than one constant.
+    enforceSixthAxiom: keep at least one atom for every constant during
+        crossing and trace simplification.
     keepTrackOfDataset: see trackLevel.
     """
     # __slots__ makes a misspelled setting (params.calculateRedudancy = True)
@@ -399,6 +401,7 @@ class params_sparse:
         "staticConstants",
         "simplify_threshold",
         "ignore_single_const_ucs",
+        "enforceSixthAxiom",
         "keepTrackOfDataset",
     )
 
@@ -417,6 +420,7 @@ class params_sparse:
         staticConstants=False,
         simplify_threshold=1.5,
         ignore_single_const_ucs=True,
+        enforceSixthAxiom=False,
         keepTrackOfDataset=trackLevel.none,
     ):
         self.verbose = verbose
@@ -434,6 +438,8 @@ class params_sparse:
         self.simplify_threshold = simplify_threshold
         # When computing the growth of an atomization, only account for atoms with more than one atom in their ucs
         self.ignore_single_const_ucs = ignore_single_const_ucs
+        # Keep at least one atom for every constant
+        self.enforceSixthAxiom = enforceSixthAxiom
         self.keepTrackOfDataset = keepTrackOfDataset
 
 
@@ -641,6 +647,7 @@ class sparseCrossingLearner:
                     self.model.atomization,
                     self.model.generation,
                     verbose=False,
+                    enforceSixthAxiom=self.params.enforceSixthAxiom,
                 )
 
     def __logCrossingProgress(self, percent, atomsBefore):
@@ -709,6 +716,7 @@ class sparseCrossingLearner:
                     removeRepetitions=self.params.removeRepetitions,
                     verbose=False,
                     # verbose=self.params.verbose,
+                    enforceSixthAxiom=self.params.enforceSixthAxiom,
                 )
                 if pDuple.region != 0:
                     lastj = j
