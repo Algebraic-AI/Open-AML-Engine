@@ -64,7 +64,7 @@ EVAL_SAMPLE_POS = -1 # USe the full test set
 
 # IO
 FASHION_MNIST_DIR = "fashion_mnist_data"
-ATOM_DIR = "ATOMIZATIONS"
+ATOM_DIR = "models"
 
 # ENCODING describes the LEFT-side (label) encoding: labels are discrete clothing
 # categories, so this is "constants" -- the RIGHT/pixel side always uses ge/le chains

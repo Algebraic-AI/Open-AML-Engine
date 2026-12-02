@@ -59,7 +59,7 @@ EVAL_SAMPLE_POS = -1 # USe the full test set
 
 # IO
 MNIST_DIR = "mnist_data"
-ATOM_DIR = "ATOMIZATIONS"
+ATOM_DIR = "models"
 
 # LEFT-side encoding: constants (labels 0..9)
 ENCODING = "constants"

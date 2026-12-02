@@ -120,7 +120,7 @@ Run it from `examples/`: the loaders download their data and save files relative
 1. Calls the loader's `generateDuples` to build the training and test duples.
 2. Trains a `sparseCrossingLearner` in batches. Each batch samples positive duples and their negatives; the batch grows from `TRAIN_BATCH_INIT_POS`/`TRAIN_BATCH_INIT_NEG` to the full training set at batch `TRAIN_FULL_DATASET_AT_BATCH`. Duples in region 0 go into every batch.
 3. Every `EVAL_PERIOD` batches, evaluates the union model on the test duples: error per class, average error, classification error and confusion matrix.
-4. After each evaluation, saves the union model to `ATOM_DIR/<PROBLEM_TAG>_<RANDOM_SEED>_B<batch>.aml` (by default in `ATOMIZATIONS/`).
+4. After each evaluation, saves the union model to `ATOM_DIR/<PROBLEM_TAG>_<RANDOM_SEED>_B<batch>.aml` (by default in `models/`).
 
 Each batch prints a `GENERATION` line with the duples seen, the batch size, the last classification error and the union model size. The loaders set `ITERATIONS_MAX` very high, so training runs until you stop it with Ctrl+C; the saved `.aml` files keep the models.
 

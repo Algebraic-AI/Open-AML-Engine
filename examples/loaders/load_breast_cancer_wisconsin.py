@@ -44,7 +44,7 @@ EVAL_SAMPLE_POS = -1 # USe the full test set
 
 # IO
 DATA_DIR = "wdbc_data"
-ATOM_DIR = "ATOMIZATIONS"
+ATOM_DIR = "models"
 
 # LEFT-side encoding
 ENCODING = "constants"

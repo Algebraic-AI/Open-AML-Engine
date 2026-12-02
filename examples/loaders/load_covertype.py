@@ -55,7 +55,7 @@ EVAL_SAMPLE_POS = -1 # USe the full test set
 
 # IO
 DATA_DIR = "covertype_data"
-ATOM_DIR = "ATOMIZATIONS"
+ATOM_DIR = "models"
 
 # Encoding
 ENCODING = "constants"

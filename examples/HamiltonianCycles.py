@@ -630,9 +630,9 @@ def describePathExtensions(graph, atomization, model, embedding):
 def saveModel(model, graphName):
     """
     Save the atomization and the constant manager of the model in the
-    ATOMIZATIONS folder next to this script.
+    models folder next to this script.
     """
-    folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ATOMIZATIONS")
+    folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")
     os.makedirs(folder, exist_ok=True)
     fileName = "model_" + re.sub(r"[^A-Za-z0-9._-]+", "_", graphName.strip())
     aml.saveAtomizationOnFileUsingBitarrays(

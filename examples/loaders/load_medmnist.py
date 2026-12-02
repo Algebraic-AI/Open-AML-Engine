@@ -110,7 +110,7 @@ EVAL_SAMPLE_POS = -1  # use the full test set
 
 # IO
 MEDMNIST_DIR = "medmnist_data"
-ATOM_DIR = "ATOMIZATIONS"
+ATOM_DIR = "models"
 
 # LEFT-side encoding: one label constant per class (the pixels on the RIGHT are chains;
 # ENCODING describes only the labels)

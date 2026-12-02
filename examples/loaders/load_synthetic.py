@@ -103,7 +103,7 @@ TRAIN_FULL_DATASET_AT_BATCH = 500
 
 EVAL_SAMPLE_POS = -1  # use the full test set
 
-ATOM_DIR = "ATOMIZATIONS"
+ATOM_DIR = "models"
 
 ENCODING = "constants"
 

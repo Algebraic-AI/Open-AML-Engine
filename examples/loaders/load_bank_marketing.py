@@ -59,7 +59,7 @@ EVAL_SAMPLE_POS = -1 # USe the full test set
 
 # IO
 DATA_DIR = "bank_marketing_data"
-ATOM_DIR = "ATOMIZATIONS"
+ATOM_DIR = "models"
 
 # LEFT-side encoding: constants (binary labels "yes"/"no")
 ENCODING = "constants"
