@@ -1,0 +1,5 @@
+# Only used by the optional `pip install .` (see setup.py): pip builds in a clean
+# environment, and compiling the C library needs cffi there.
+[build-system]
+requires = ["setuptools", "cffi"]
+build-backend = "setuptools.build_meta"

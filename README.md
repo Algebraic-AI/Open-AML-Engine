@@ -80,6 +80,17 @@ cd aml_engine/aml_fast
 rm -rf build *.so amlCompiledLibrary.c
 ```
 
+## Installing with pip (optional)
+
+Not needed to run the examples or `train_aml_model.py`, which import `aml_engine` from this folder. To import `aml_engine` from anywhere, install it from the project root:
+
+```bash
+pip install .                         # release mode
+AML_BUILD_MODE=fast pip install .     # or debug, release, fast
+```
+
+The installation compiles the C library with the same script as `make.sh`, so it is also left built in `aml_engine/aml_fast/`. Use `pip install -e .` to install the folder itself instead of a copy, so changes to the Python code take effect without reinstalling (after changing the C code, run `make.sh` again). Uninstall with `pip uninstall open-aml-engine`.
+
 ## Examples
 
 The example scripts, the dataset loaders and the embeddings they use are in `examples/`:

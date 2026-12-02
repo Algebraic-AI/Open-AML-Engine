@@ -4,6 +4,10 @@
 aml_engine/aml_fast/amlCompiledLibrary.c
 aml_engine/aml_fast/build/
 
+# Left by the optional pip install (setup.py)
+/build/
+*.egg-info/
+
 # Python caches
 __pycache__/
 *.pyc
