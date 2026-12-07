@@ -1,3 +1,25 @@
+# ----------------------------------------------------------------------------
+#
+#        A L G E B R A I C   A I
+#
+# Copyright (C) 2026 Algebraic AI
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# ----------------------------------------------------------------------------
+
 # File: load_breast_cancer_wisconsin.py
 # Purpose: UCI Breast Cancer Wisconsin (Diagnostic) loader for AML.
 # - Dataset: https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+(diagnostic)
@@ -26,7 +48,7 @@ from urllib.request import urlretrieve
 from urllib.error import URLError, HTTPError
 
 # -----------------------------
-# Configuration provided to the player
+# Configuration provided to train_aml_model.py
 # -----------------------------
 RANDOM_SEED = 123456789
 random.seed(RANDOM_SEED)
@@ -62,7 +84,7 @@ PROBLEM_TAG = "wdbc_constants_nolog_undef"
 PROBLEM_NAME = f"Breast Cancer Wisconsin (Diagnostic), constants on left; numeric chains on right; {_undef_desc}; split {int(TEST_RATIO*100)}% test"
 
 # -----------------------------
-# Globals exposed to the player
+# Globals exposed to train_aml_model.py
 # -----------------------------
 CLASS_VALUES = ["M", "B"]      # region 1=M, 2=B
 REGION_FOR_CLASS = {c: 1 + i for i, c in enumerate(CLASS_VALUES)}

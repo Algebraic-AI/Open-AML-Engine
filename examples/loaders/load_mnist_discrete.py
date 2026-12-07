@@ -1,4 +1,9 @@
+# ----------------------------------------------------------------------------
+#
+#        A L G E B R A I C   A I
+#
 # Copyright (C) 2026 Algebraic AI
+# SPDX-License-Identifier: GPL-3.0-or-later
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -12,6 +17,8 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# ----------------------------------------------------------------------------
 
 # File: load_mnist_discrete.py
 # Purpose: MNIST discrete (binary) loader for AML.
@@ -41,7 +48,7 @@ from urllib.request import urlretrieve
 from urllib.error import URLError, HTTPError
 
 # -----------------------------
-# Configuration provided to the player
+# Configuration provided to train_aml_model.py
 # -----------------------------
 RANDOM_SEED = 123456789
 random.seed(RANDOM_SEED)
@@ -76,7 +83,7 @@ PROBLEM_TAG = f"mnist_discrete_pool{POOL}_thr{_thr_tag(THRESHOLD)}"
 PROBLEM_NAME = f"MNIST, discrete inputs using constants; pool={POOL}, threshold={THRESHOLD}, official train/test split"
 
 # -----------------------------
-# Globals exposed to the player
+# Globals exposed to train_aml_model.py
 # -----------------------------
 NUMCLASSES = 10
 CLASS_VALUES = list(range(NUMCLASSES))        # [0..9]
