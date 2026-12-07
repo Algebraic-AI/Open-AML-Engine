@@ -12,6 +12,9 @@ Algebraic Machine Learning (AML) is an approach to machine learning that uses ab
 
 The [AML wiki](https://www.algebraic.ml) explains the concepts and works through examples.
 
+Three [tutorial notebooks](#tutorial-notebooks) introduce it step by step ([Vertical Bars](https://colab.research.google.com/drive/1jPLPr5ZjGlA5HM6QCH3ejCEXTQ1l2PC3), 
+[MNIST](https://colab.research.google.com/drive/13kBeImhn3h1xW2H3giAon2klNvPhhMsW),  [Hamiltonian Graphs](https://colab.research.google.com/drive/1G7mZ42gY4xLmyU0BaSqPauQS8cHnzzm-)).
+
 ## Requirements
 
 **System**
@@ -213,9 +216,13 @@ These flags are read once, when `aml_engine` is imported, so change them in the 
 
 Set every flag in the table above and every entry of `config.compiledFunc` to `False` to run the whole engine in Python. It is much slower, but every step can then be read and stepped through in a Python debugger. The compiled library must still be built, because some modules import it when `aml_engine` is loaded.
 
-## Earlier version and notebooks
+## Tutorial notebooks
 
-The previous version of the engine (v1) is kept in [`Former-AML-Engine-v1/`](Former-AML-Engine-v1/), with its own README. The three demonstration notebooks linked from that README were written for v1 (`import aml`) and need adapting to run on version 2.0.
+Three notebooks introduce AML step by step. They were written for the previous version of the engine (v1, `import aml`), which is kept in [`Former-AML-Engine-v1/`](Former-AML-Engine-v1/) with its own README, and they need adapting to run on version 2.0.
+
+- [Vertical Bars](https://colab.research.google.com/drive/1jPLPr5ZjGlA5HM6QCH3ejCEXTQ1l2PC3): Sparse Crossing on a small image problem. Start here.
+- [MNIST](https://colab.research.google.com/drive/13kBeImhn3h1xW2H3giAon2klNvPhhMsW): classification of handwritten digits.
+- [Hamiltonian Graphs](https://colab.research.google.com/drive/1G7mZ42gY4xLmyU0BaSqPauQS8cHnzzm-): finding Hamiltonian cycles from a description of the problem.
 
 ## How to cite
 
