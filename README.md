@@ -6,6 +6,12 @@ The main difference from earlier versions is that Open-AML-Engine 2.0 integrates
 
 The engine is built both for performance and for educational purposes: each performance-critical step has a readable Python version and an optimized C version, and the two can be mixed freely (see [Mixing Python and C](#mixing-python-and-c)).
 
+## About AML
+
+Algebraic Machine Learning (AML) is an approach to machine learning that uses abstract algebra as the foundation for learning. A task is written as axioms of an algebra, a model of those axioms is broken down into elementary components called atoms, and subsets of those atoms give models that generalize.
+
+The [AML wiki](https://www.algebraic.ml) explains the concepts and works through examples.
+
 ## Requirements
 
 **System**
