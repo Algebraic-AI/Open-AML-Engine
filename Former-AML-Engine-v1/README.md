@@ -1,5 +1,6 @@
 # Open-AML-Engine
-> **Former version (v1), kept for reference.** The current version, Open-AML-Engine 2.0, is described in the [README at the repository root](../README.md).
+
+> **Former version (v1), kept for reference.** The current version, Open-AML-Engine 2.0, is described in the [README at the repository root](../README.md). The Colab demos linked below now run on version 2.0.
 
 An open Algebraic Machine Learning (AML) engine for building models and
 performing inference. Designed for community-driven exploration and research in

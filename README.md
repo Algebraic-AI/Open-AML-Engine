@@ -100,6 +100,14 @@ AML_BUILD_MODE=fast pip install .     # or debug, release, fast
 
 The installation compiles the C library with the same script as `make.sh`, so it is also left built in `aml_engine/aml_fast/`. Use `pip install -e .` to install the folder itself instead of a copy, so changes to the Python code take effect without reinstalling (after changing the C code, run `make.sh` again). Uninstall with `pip uninstall open-aml-engine`.
 
+## Tutorial notebooks
+
+Three notebooks introduce AML step by step. Each one downloads and installs this engine, so it runs on Google Colab with nothing to set up.
+
+- Vertical Bars: [Colab](https://colab.research.google.com/drive/1jPLPr5ZjGlA5HM6QCH3ejCEXTQ1l2PC3) · [file](examples/notebooks/AML_Vertical_Bar_Tutorial.ipynb). Sparse Crossing on a small image problem. Start here.
+- MNIST: [Colab](https://colab.research.google.com/drive/13kBeImhn3h1xW2H3giAon2klNvPhhMsW) · [file](examples/notebooks/AML_MNIST_Tutorial.ipynb). Classification of handwritten digits.
+- Hamiltonian Graphs: [Colab](https://colab.research.google.com/drive/1G7mZ42gY4xLmyU0BaSqPauQS8cHnzzm-) · [file](examples/notebooks/AML_Hamiltonian_Graph_Tutorial.ipynb). Finding Hamiltonian cycles from a description of the problem.
+
 ## Examples
 
 The example scripts, the dataset loaders and the embeddings they use are in `examples/`:
@@ -216,13 +224,9 @@ These flags are read once, when `aml_engine` is imported, so change them in the 
 
 Set every flag in the table above and every entry of `config.compiledFunc` to `False` to run the whole engine in Python. It is much slower, but every step can then be read and stepped through in a Python debugger. The compiled library must still be built, because some modules import it when `aml_engine` is loaded.
 
-## Tutorial notebooks
+## Earlier version
 
-Three notebooks introduce AML step by step. They were written for the previous version of the engine (v1, `import aml`), which is kept in [`Former-AML-Engine-v1/`](Former-AML-Engine-v1/) with its own README, and they need adapting to run on version 2.0.
-
-- [Vertical Bars](https://colab.research.google.com/drive/1jPLPr5ZjGlA5HM6QCH3ejCEXTQ1l2PC3): Sparse Crossing on a small image problem. Start here.
-- [MNIST](https://colab.research.google.com/drive/13kBeImhn3h1xW2H3giAon2klNvPhhMsW): classification of handwritten digits.
-- [Hamiltonian Graphs](https://colab.research.google.com/drive/1G7mZ42gY4xLmyU0BaSqPauQS8cHnzzm-): finding Hamiltonian cycles from a description of the problem.
+The previous version of the engine (v1) is kept in [`Former-AML-Engine-v1/`](Former-AML-Engine-v1/), with its own README.
 
 ## How to cite
 
