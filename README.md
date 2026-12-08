@@ -6,6 +6,15 @@ The main difference from earlier versions is that Open-AML-Engine 2.0 integrates
 
 The engine is built both for performance and for educational purposes: each performance-critical step has a readable Python version and an optimized C version, and the two can be mixed freely (see [Mixing Python and C](#mixing-python-and-c)).
 
+## About AML
+
+Algebraic Machine Learning (AML) is an approach to machine learning that uses abstract algebra as the foundation for learning. A task is written as axioms of an algebra, a model of those axioms is broken down into elementary components called atoms, and subsets of those atoms give models that generalize.
+
+The [AML wiki](https://www.algebraic.ml) explains the concepts and works through examples.
+
+Three [tutorial notebooks](#tutorial-notebooks) introduce it step by step ([Vertical Bars](https://colab.research.google.com/drive/1jPLPr5ZjGlA5HM6QCH3ejCEXTQ1l2PC3), 
+[MNIST](https://colab.research.google.com/drive/13kBeImhn3h1xW2H3giAon2klNvPhhMsW),  [Hamiltonian Graphs](https://colab.research.google.com/drive/1G7mZ42gY4xLmyU0BaSqPauQS8cHnzzm-)).
+
 ## Requirements
 
 **System**
@@ -91,6 +100,14 @@ AML_BUILD_MODE=fast pip install .     # or debug, release, fast
 
 The installation compiles the C library with the same script as `make.sh`, so it is also left built in `aml_engine/aml_fast/`. Use `pip install -e .` to install the folder itself instead of a copy, so changes to the Python code take effect without reinstalling (after changing the C code, run `make.sh` again). Uninstall with `pip uninstall open-aml-engine`.
 
+## Tutorial notebooks
+
+Three notebooks introduce AML step by step. Each one downloads and installs this engine, so it runs on Google Colab with nothing to set up.
+
+- Vertical Bars: [Colab](https://colab.research.google.com/drive/1jPLPr5ZjGlA5HM6QCH3ejCEXTQ1l2PC3) · [file](examples/notebooks/AML_Vertical_Bar_Tutorial.ipynb). Sparse Crossing on a small image problem. Start here.
+- MNIST: [Colab](https://colab.research.google.com/drive/13kBeImhn3h1xW2H3giAon2klNvPhhMsW) · [file](examples/notebooks/AML_MNIST_Tutorial.ipynb). Classification of handwritten digits.
+- Hamiltonian Graphs: [Colab](https://colab.research.google.com/drive/1G7mZ42gY4xLmyU0BaSqPauQS8cHnzzm-) · [file](examples/notebooks/AML_Hamiltonian_Graph_Tutorial.ipynb). Finding Hamiltonian cycles from a description of the problem.
+
 ## Examples
 
 The example scripts, the dataset loaders and the embeddings they use are in `examples/`:
@@ -124,12 +141,12 @@ Run it from `examples/`: the loaders download their data and save files relative
 | `mnist_discrete` | MNIST digits, pixels thresholded to on/off | Downloaded |
 | `fashion_mnist` | [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist), pixel intensities as chains | Downloaded |
 | `bank_marketing` | [UCI Bank Marketing](https://archive.ics.uci.edu/dataset/222/bank+marketing), 2 classes (set `VARIANT` and `SAMPLE_OR_FULL` in the loader) | Downloaded |
-| `medmnist` | [MedMNIST](https://github.com/MedMNIST/MedMNIST) biomedical images, pixel intensities as chains (set `DATASET_NAME` and `RESOLUTION` in the loader; needs `medmnist`) | Downloaded |
+| `medmnist` | [MedMNIST](https://github.com/MedMNIST/MedMNIST) biomedical images, pixel intensities as chains (set `DATASET_NAME` and `RESOLUTION` in the loader; needs `medmnist` and `pillow`) | Downloaded |
 
 ### What it does
 
 1. Calls the loader's `generateDuples` to build the training and test duples.
-2. Trains a `sparseCrossingLearner` in batches. Each batch samples positive duples and their negatives; the batch grows from `TRAIN_BATCH_INIT_POS`/`TRAIN_BATCH_INIT_NEG` to the full training set at batch `TRAIN_FULL_DATASET_AT_BATCH`. Duples in region 0 go into every batch.
+2. Trains a `sparseCrossingLearner` in batches. Each batch samples positive duples and their negatives; the batch grows linearly from `TRAIN_BATCH_INIT_POS`/`TRAIN_BATCH_INIT_NEG`: the positive duples reach the full training set at batch `TRAIN_FULL_DATASET_AT_BATCH`, and the negative duples stop growing at 75% of theirs. Duples in region 0 go into every batch.
 3. Every `EVAL_PERIOD` batches, evaluates the union model on the test duples: error per class, average error, classification error and confusion matrix.
 4. After each evaluation, saves the union model to `ATOM_DIR/<PROBLEM_TAG>_<RANDOM_SEED>_B<batch>.aml` (by default in `models/`).
 
@@ -155,7 +172,7 @@ Create `loaders/load_xyz.py`; `python train_aml_model.py xyz` then uses it. `loa
 The engine is optimized for performance, but it is also meant for learning and experimenting with AML. Every performance-critical step exists twice:
 
 - a **Python version**, readable and close to the algorithms in the paper
-- a **C version**, which gives the same result much faster
+- a **C version**, which implements the same step much faster
 
 You can choose the version step by step, so Python and C code run together in the same training. This makes experimentation simple: change, instrument or debug the Python version of one step while the rest of the engine keeps running at C speed, or compare both versions on the same data.
 
@@ -201,11 +218,15 @@ The flags at the top of `aml_engine/__init__.py` choose between Python and C imp
 | `USE_FAST_LCSEGMENT` | Lower constant segments of terms in C | In Python |
 | `USE_TRACEHELPER` | Use a helper structure that speeds up trace calculations during crossing | Do without it |
 
-These flags are read once, when `aml_engine` is imported, so change them in the file rather than at run time. `USE_FAST_UCSEGMENT` and `USE_FAST_LCSEGMENT` require `USE_CHAINS = True`.
+These flags are read once, when `aml_engine` is imported, so change them in the file rather than at run time. `USE_FAST_UCSEGMENT` and `USE_FAST_LCSEGMENT` require `USE_CHAINS = True`.  `USE_CHAINS`, set in the same file, turns support for chains on (the default) or off.
 
 ### Running in pure Python
 
 Set every flag in the table above and every entry of `config.compiledFunc` to `False` to run the whole engine in Python. It is much slower, but every step can then be read and stepped through in a Python debugger. The compiled library must still be built, because some modules import it when `aml_engine` is loaded.
+
+## Earlier version
+
+The previous version of the engine (v1) is kept in [`Former-AML-Engine-v1/`](Former-AML-Engine-v1/), with its own README.
 
 ## How to cite
 

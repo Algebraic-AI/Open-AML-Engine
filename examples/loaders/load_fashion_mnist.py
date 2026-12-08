@@ -1,4 +1,9 @@
+# ----------------------------------------------------------------------------
+#
+#        A L G E B R A I C   A I
+#
 # Copyright (C) 2026 Algebraic AI
+# SPDX-License-Identifier: GPL-3.0-or-later
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -12,6 +17,8 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# ----------------------------------------------------------------------------
 
 # File: load_fashion_mnist.py
 # Purpose: Fashion-MNIST chains loader for AML.
@@ -46,7 +53,7 @@ from urllib.request import urlretrieve
 from urllib.error import URLError, HTTPError
 
 # -----------------------------
-# Configuration provided to the player
+# Configuration provided to train_aml_model.py
 # -----------------------------
 RANDOM_SEED = 123456789
 random.seed(RANDOM_SEED)
@@ -80,7 +87,7 @@ PROBLEM_TAG = f"fashion_mnist_chains_pool{POOL}"
 PROBLEM_NAME = f"Fashion-MNIST, using per-pixel ge/le chains; pool={POOL}, official train/test split"
 
 # -----------------------------
-# Globals exposed to the player
+# Globals exposed to train_aml_model.py
 # -----------------------------
 NUMCLASSES = 10
 CLASS_VALUES = list(range(NUMCLASSES))        # [0..9]

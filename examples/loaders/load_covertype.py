@@ -1,4 +1,9 @@
+# ----------------------------------------------------------------------------
+#
+#        A L G E B R A I C   A I
+#
 # Copyright (C) 2026 Algebraic AI
+# SPDX-License-Identifier: GPL-3.0-or-later
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -12,6 +17,8 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# ----------------------------------------------------------------------------
 
 # File: load_covertype.py
 # Purpose: UCI Covertype (Forest CoverType) loader for AML.
@@ -37,7 +44,7 @@ from urllib.request import urlretrieve
 from urllib.error import URLError, HTTPError
 
 # -----------------------------
-# Configuration provided to the player
+# Configuration provided to train_aml_model.py
 # -----------------------------
 RANDOM_SEED = 123456789
 random.seed(RANDOM_SEED)
@@ -79,7 +86,7 @@ PROBLEM_NAME = (
 )
 
 # -----------------------------
-# Globals exposed to the player
+# Globals exposed to train_aml_model.py
 # -----------------------------
 CLASS_VALUES = [str(k) for k in range(1, 8)]  # "1".."7"
 REGION_FOR_CLASS = {c: int(c) for c in CLASS_VALUES}

@@ -9,8 +9,9 @@ numpy
 matplotlib
 networkx
 
-# Only for loaders/load_medmnist.py (its dataset metadata; --no-deps is enough), and
-# scipy only to downscale its 3D datasets
+# Only for loaders/load_medmnist.py: pillow to resize the images, medmnist for its
+# dataset metadata (--no-deps is enough), and scipy only to downscale its 3D datasets
+# pillow
 # medmnist
 # scipy
 
